@@ -1,7 +1,5 @@
 {
     "require": {
-        "google/apiclient": "^2.0",
-        "asimlqt/php-google-spreadsheet-client": "3.*",
         "pear/mail_mime": "dev-master"
     }
 }
