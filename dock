@@ -26,12 +26,17 @@ function docker_cleanall()
 	docker_killrm $liste
 }
 
+# Images orphelines seulement (dangling) : `docker images -a | grep none` listait aussi les
+# couches intermédiaires des images taguées, que docker refuse de supprimer (« image has
+# dependent child images ») et qui partent avec leur image — d'où un code 1 à chaque
+# `dock sweep` sans rien à faire (04/12/2026). Tests : tests/test_dock.sh
 function docker_rmi_none()
 {
-	liste=$(docker images -a | grep none | awk '{print $3}' |xargs)
-	if [ ! -z "$liste" ]; then
-	    docker rmi $liste 2>&1 | grep -v "image has dependent child images"
-	fi	
+	local liste
+	liste=$(docker images -f dangling=true -q | xargs)
+	if [ -n "$liste" ]; then
+		docker rmi $liste
+	fi
 }
 
 function docker_path()
